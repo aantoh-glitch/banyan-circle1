@@ -305,6 +305,9 @@ body.landlord-view .calendar-grid { padding: 12px 14px 16px; }
         <option value="manual">Direct / Manual</option>
         <option value="airbnb">Airbnb</option>
         <option value="booking">Booking.com</option>
+        <option value="makemytrip">Makemytrip</option>
+        <option value="agoda">Agoda</option>
+        <option value="cleartrip">Cleartrip</option>
       </select>
     </div>
     <div class="date-row" style="margin-bottom:13px;">
@@ -687,7 +690,7 @@ function renderBookings() {
   const overlapsMonth = b => b.start <= monthEnd && b.end >= monthStart;
 
   const renderItem = b => {
-    const srcLabel = b.source === 'airbnb' ? 'Airbnb' : b.source === 'booking' ? 'Booking' : 'Direct';
+    const srcLabel = b.source === 'airbnb' ? 'Airbnb' : b.source === 'booking' ? 'Booking' : b.source==='makemytrip'?'Makemytrip':b.source==='agoda'?'Agoda':b.source==='cleartrip'?'Cleartrip':'Direct';
     const amtLabel = b.disc_amount!=null ? '₹' + Number(b.disc_amount).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
     return '<div class="booking-item" onclick="showBookingDetail(\'' + b.id + '\')">' +
       '<div class="booking-source source-' + b.source + '">' + srcLabel + '</div>' +
@@ -881,7 +884,7 @@ function editCurrentBooking() {
   populatePropertySelects();
   document.getElementById('manualGuest').value = b.guest || '';
   document.getElementById('manualProperty').value = b.property || '';
-  document.getElementById('manualSource').value = (b.source === 'airbnb' || b.source === 'booking') ? b.source : 'manual';
+  document.getElementById('manualSource').value = ['airbnb','booking','makemytrip','agoda','cleartrip'].includes(b.source) ? b.source : 'manual';
 
   document.getElementById('manualStart').value = b.start;
   document.getElementById('manualEnd').value = b.end;
@@ -1166,7 +1169,7 @@ function renderLogTable() {
     const propLabel = prop?.name || b.property_name || '--';
     const propColor = prop?.color || '#666';
     const nights = nightsBetween(b.start, b.end);
-    const srcLabel = b.source==='airbnb'?'Airbnb':b.source==='booking'?'Booking.com':'Direct';
+    const srcLabel = b.source==='airbnb'?'Airbnb':b.source==='booking'?'Booking.com':b.source==='makemytrip'?'Makemytrip':b.source==='agoda'?'Agoda':b.source==='cleartrip'?'Cleartrip':'Direct';
     return '<tr style="border-bottom:1px solid var(--border);">' +
       '<td style="padding:9px 12px;">' + b.guest + '</td>' +
       '<td style="padding:9px 12px;color:' + propColor + ';font-weight:500;">' + propLabel + '</td>' +
@@ -1192,7 +1195,7 @@ function downloadLogExcel() {
   rows.forEach(b => {
     const prop = properties.find(p => p.id === b.property);
     const propLabel = prop?.name || b.property_name || '';
-    const srcLabel = b.source==='airbnb'?'Airbnb':b.source==='booking'?'Booking.com':'Direct';
+    const srcLabel = b.source==='airbnb'?'Airbnb':b.source==='booking'?'Booking.com':b.source==='makemytrip'?'Makemytrip':b.source==='agoda'?'Agoda':b.source==='cleartrip'?'Cleartrip':'Direct';
     const nights = nightsBetween(b.start, b.end);
     const bookingType = b.partial_booking ? ('Partial' + (b.num_rooms!=null?' ('+b.num_rooms+' rm)':'')) : 'Whole';
     data.push([b.guest, propLabel, srcLabel, formatDate(b.start), formatDate(b.end), nights, b.num_guests!=null?b.num_guests:'', b.disc_amount!=null?b.disc_amount:'', bookingType, b.banyan_circle ? 'Yes' : 'No', b.remarks || '']);
